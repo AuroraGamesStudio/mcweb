@@ -5,38 +5,64 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>TinyMC Online</title>
 <style>
-  html,body{margin:0;height:100%;background:#0c0b09;overflow:hidden}
+  html,body{margin:0;height:100%;background:#0c0b09;overflow:hidden;color:#fff8ee;
+    font:15px/1.7 "PingFang SC","Microsoft YaHei",system-ui,sans-serif}
   iframe{position:fixed;inset:0;width:100%;height:100%;border:0;display:block;background:#0c0b09}
-  .pw{position:fixed;left:10px;bottom:10px;z-index:9;font:12px/1.5 "PingFang SC","Microsoft YaHei",system-ui,sans-serif;
-      color:#fff8eecc;background:#17130fcc;border:1px solid #ffffff26;border-radius:8px;padding:6px 10px;
-      backdrop-filter:blur(6px);user-select:text;-webkit-user-select:text;pointer-events:auto}
-  .pw b{color:#ff9a6a;letter-spacing:.02em}
+  iframe[hidden]{display:none}
+  #load{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;
+    background:#0c0b09;gap:14px;text-align:center;padding:20px}
+  #load h1{margin:0;font-size:clamp(22px,6vw,34px);letter-spacing:-.03em}
+  #load p{margin:0;color:#b9ad99;font-size:14px}
+  .bar{width:200px;height:4px;border-radius:2px;background:#ffffff1f;overflow:hidden}
+  .bar i{display:block;width:40%;height:100%;background:#f05a28;animation:slide 1.2s ease-in-out infinite}
+  @keyframes slide{0%{transform:translateX(-100%)}100%{transform:translateX(250%)}}
+  #load a{color:#ff9a6a}
+  .dots::after{content:"";animation:dots 1.2s steps(4,end) infinite}
+  @keyframes dots{0%{content:""}25%{content:"."}50%{content:".."}75%{content:"..."}}
 </style>
 </head>
 <body>
-<iframe src="https://www.bilibili.com/toy/newtinymc/index.html"
-        title="TinyMC Online"
+<iframe id="game" title="TinyMC Online" hidden
         allow="fullscreen; gamepad; accelerometer; gyroscope; autoplay; clipboard-write"
         referrerpolicy="no-referrer-when-downgrade"></iframe>
-<div class="pw">访问密码 <b>catmeowgo</b> · 点此复制</div>
+<div id="load">
+  <h1>TinyMC Online</h1>
+  <div class="bar"><i></i></div>
+  <p id="msg">正在进入<span class="dots"></span></p>
+  <p id="fallback" hidden>打不开的话，<a href="https://www.bilibili.com/toy/newtinymc/index.html">点这里直接打开</a>（访问密码 catmeowgo）</p>
+</div>
 <script>
 (function () {
-  var el = document.querySelector('.pw'), val = 'catmeowgo';
-  if (!el) return;
-  el.style.cursor = 'pointer';
-  el.title = '点击复制访问密码';
-  el.addEventListener('click', function () {
-    var done = function () { var old = el.innerHTML; el.innerHTML = '已复制 <b>' + val + '</b>'; setTimeout(function () { el.innerHTML = old; }, 1400); };
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(val).then(done, done);
-    } else {
-      var ta = document.createElement('textarea');
-      ta.value = val; ta.style.position = 'fixed'; ta.style.opacity = '0';
-      document.body.appendChild(ta); ta.select();
-      try { document.execCommand('copy'); } catch (e) {}
-      document.body.removeChild(ta); done();
-    }
-  });
+  var f = document.getElementById('game');
+  var load = document.getElementById('load');
+  var msg = document.getElementById('msg');
+  var fb = document.getElementById('fallback');
+  if (!f) return;
+  var done = false;
+  function show() {
+    if (done) return;
+    done = true;
+    f.hidden = false;
+    if (load) load.style.display = 'none';
+  }
+  function fail(text) {
+    if (done) return;
+    if (msg) msg.textContent = text;
+    if (fb) fb.hidden = false;
+  }
+  f.addEventListener('load', function () { if (f.src && f.src !== 'about:blank') show(); });
+  setTimeout(function () { if (!done) fail('加载有点慢，还在等……'); }, 15000);
+  fetch('https://catmeowgo.top/api/toytoken?t=' + Date.now(), { cache: 'no-store' })
+    .then(function (r) { return r.json(); })
+    .then(function (d) {
+      if (d && d.ok && d.url) {
+        f.src = d.url;
+        setTimeout(show, 4000); // 万一 load 事件没触发也别一直卡在加载页
+      } else {
+        fail('暂时没能进入：' + ((d && d.error) || 'token error'));
+      }
+    })
+    .catch(function (e) { fail('暂时没能进入：' + (e && e.message ? e.message : 'network error')); });
 })();
 </script>
 </body>
