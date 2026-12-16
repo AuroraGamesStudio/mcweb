@@ -24,7 +24,7 @@
 <body>
 <iframe id="game" title="TinyMC Online" hidden allowfullscreen
         sandbox="allow-scripts allow-forms allow-popups allow-popups-to-escape-sandbox allow-same-origin allow-downloads allow-pointer-lock allow-top-navigation allow-modals"
-        allow="pointer-lock; autoplay; fullscreen; gamepad; accelerometer; gyroscope; magnetometer; clipboard-write"
+        allow="autoplay; fullscreen; gamepad; accelerometer; gyroscope; magnetometer; clipboard-write"
         referrerpolicy="no-referrer"></iframe>
 <div id="load">
   <h1>TinyMC Online</h1>
@@ -51,9 +51,14 @@
     if (msg) msg.textContent = text;
     if (fb) fb.hidden = false;
   }
-  f.addEventListener('load', function () { if (f.src && f.src !== 'about:blank') { show(); try { f.focus(); } catch (e) {} } });
-  // 键盘焦点跑到外层页面时（点了页面空白处 / 浏览器把焦点还给了父页面），把焦点还回游戏 iframe
-  window.addEventListener('keydown', function () { try { if (document.activeElement !== f) f.focus(); } catch (e) {} }, true);
+  // 焦点跑到外层页面时（点了页面空白处 / 浏览器把焦点还给父页面），把焦点还回游戏 iframe
+  function refocus() { try { if (document.activeElement !== f) f.focus(); } catch (e) {} }
+  f.addEventListener('load', function () { if (f.src && f.src !== 'about:blank') { show(); refocus(); } });
+  ['mousedown', 'pointerdown', 'touchstart', 'keydown', 'focus'].forEach(function (ev) {
+    window.addEventListener(ev, refocus, true);
+  });
+  // 开局几秒内反复把焦点还给 iframe，兜住浏览器初始焦点不在游戏里的情况
+  var n = 0, iv = setInterval(function () { refocus(); if (++n > 24) clearInterval(iv); }, 500);
   setTimeout(function () { if (!done) fail('加载有点慢，还在等……'); }, 15000);
   fetch('https://api.catmeowgo.top/tinymc/api/toytoken?t=' + Date.now(), { cache: 'no-store' })
     .then(function (r) { return r.json(); })
