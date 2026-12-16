@@ -52,7 +52,7 @@
   }
   f.addEventListener('load', function () { if (f.src && f.src !== 'about:blank') show(); });
   setTimeout(function () { if (!done) fail('加载有点慢，还在等……'); }, 15000);
-  fetch('https://catmeowgo.top/api/toytoken?t=' + Date.now(), { cache: 'no-store' })
+  fetch('https://api.catmeowgo.top/tinymc/api/toytoken?t=' + Date.now(), { cache: 'no-store' })
     .then(function (r) { return r.json(); })
     .then(function (d) {
       if (d && d.ok && d.url) {
