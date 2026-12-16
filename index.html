@@ -22,9 +22,10 @@
 </style>
 </head>
 <body>
-<iframe id="game" title="TinyMC Online" hidden
-        allow="fullscreen; gamepad; accelerometer; gyroscope; autoplay; clipboard-write"
-        referrerpolicy="no-referrer-when-downgrade"></iframe>
+<iframe id="game" title="TinyMC Online" hidden allowfullscreen
+        sandbox="allow-scripts allow-forms allow-popups allow-popups-to-escape-sandbox allow-same-origin allow-downloads allow-pointer-lock allow-top-navigation allow-modals"
+        allow="pointer-lock; autoplay; fullscreen; gamepad; accelerometer; gyroscope; magnetometer; clipboard-write"
+        referrerpolicy="no-referrer"></iframe>
 <div id="load">
   <h1>TinyMC Online</h1>
   <div class="bar"><i></i></div>
@@ -50,7 +51,9 @@
     if (msg) msg.textContent = text;
     if (fb) fb.hidden = false;
   }
-  f.addEventListener('load', function () { if (f.src && f.src !== 'about:blank') show(); });
+  f.addEventListener('load', function () { if (f.src && f.src !== 'about:blank') { show(); try { f.focus(); } catch (e) {} } });
+  // 键盘焦点跑到外层页面时（点了页面空白处 / 浏览器把焦点还给了父页面），把焦点还回游戏 iframe
+  window.addEventListener('keydown', function () { try { if (document.activeElement !== f) f.focus(); } catch (e) {} }, true);
   setTimeout(function () { if (!done) fail('加载有点慢，还在等……'); }, 15000);
   fetch('https://api.catmeowgo.top/tinymc/api/toytoken?t=' + Date.now(), { cache: 'no-store' })
     .then(function (r) { return r.json(); })
